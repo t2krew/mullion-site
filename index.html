@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mullion — Up to 4 websites, side by side, in every new tab</title>
+  <meta name="description" content="Mullion is a Chrome extension that turns every new tab into a split-screen dashboard: 1–4 live websites side by side, ad-free templates, a command palette, and no tracking. Free to use; Pro is $19 once, no subscription." />
+  <link rel="canonical" href="https://t2krew.github.io/mullion-site/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%235961df'/%3E%3Crect x='28' y='28' width='31' height='31' rx='7' fill='white'/%3E%3Crect x='69' y='28' width='31' height='31' rx='7' fill='white' opacity='.8'/%3E%3Crect x='28' y='69' width='31' height='31' rx='7' fill='white' opacity='.6'/%3E%3Crect x='69' y='69' width='31' height='31' rx='7' fill='white'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mullion" />
+  <meta property="og:title" content="Mullion — Up to 4 websites, side by side, in every new tab" />
+  <meta property="og:description" content="A split-screen new tab for markets, crypto, code, news and AI. Ad-free templates, automatic layout, no tracking. Free to use; Pro is $19 once." />
+  <meta property="og:url" content="https://t2krew.github.io/mullion-site/" />
+  <meta property="og:image" content="https://t2krew.github.io/mullion-site/img/og.jpg" />
+  <meta property="og:image:width" content="1400" />
+  <meta property="og:image:height" content="560" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --ink: #293247; --muted: #6b7486; --line: #e7eaf2; --soft: #f7f8fc;
+      --accent: #5961df; --accent-deep: #4a4fcf; --accent-tint: #f1f1ff;
+      --hero: linear-gradient(135deg, #4a4fcf 0%, #5961df 45%, #7a6cf0 100%);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: white; font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .top { position: absolute; inset: 0 0 auto; z-index: 2; }
+    .top .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: white; font-weight: 700; font-size: 20px; text-decoration: none; }
+    .brand svg { width: 34px; height: 34px; }
+    .top nav { display: flex; gap: 24px; margin-left: auto; }
+    .top nav { align-items: center; }
+    .top nav a:not(.btn) { color: rgba(255,255,255,.86); text-decoration: none; font-size: 15px; }
+    .top nav a:not(.btn):hover { color: white; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 650; font-size: 16px; text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; font-family: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .btn-light { background: white; color: var(--accent-deep); box-shadow: 0 8px 24px rgba(22, 20, 90, .25); }
+    .btn-ghost { color: white; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.08); }
+    .btn-primary { background: var(--accent); color: white; box-shadow: 0 8px 20px rgba(89, 97, 223, .28); }
+    .btn-outline { color: var(--accent); border: 1px solid #cfd2f6; background: white; }
+    .btn-sm { min-height: 38px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
+
+    /* Hero */
+    .hero { position: relative; background: var(--hero); color: white; padding: 132px 0 0; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 220px; background: white; }
+    .hero .wrap { position: relative; z-index: 1; text-align: center; }
+    .eyebrow { display: inline-block; margin: 0 0 18px; padding: 5px 14px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+    h1, h2, h3 { text-wrap: balance; }
+    h1 { margin: 0 auto; max-width: 860px; font-size: clamp(36px, 5.6vw, 60px); line-height: 1.1; letter-spacing: -.02em; }
+    .lead { margin: 22px auto 0; max-width: 700px; font-size: clamp(17px, 2.1vw, 20px); color: rgba(255,255,255,.9); }
+    .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+    .trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 18px 0 0; padding: 0; list-style: none; color: rgba(255,255,255,.82); font-size: 14px; }
+    .trust li::before { content: "✓"; margin-right: 6px; color: #b9f3d8; font-weight: 700; }
+    .mobile-note { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 12px; margin: 18px auto 0; max-width: 460px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.12); font-size: 14px; }
+    .mobile-note button { border: 0; border-radius: 8px; padding: 6px 12px; background: white; color: var(--accent-deep); font: inherit; font-weight: 650; cursor: pointer; }
+    @media (hover: none) and (pointer: coarse) { .mobile-note { display: flex; } }
+    .shot { border-radius: 14px; overflow: hidden; background: white; box-shadow: 0 30px 70px rgba(30, 30, 90, .22), 0 0 0 1px rgba(41, 50, 71, .06); }
+    .hero .shot { margin: 56px auto 0; max-width: 1040px; }
+
+    /* Audience */
+    .audience { padding: 56px 0 8px; text-align: center; }
+    .audience p { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .chips li { padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); font-size: 15px; font-weight: 600; }
+
+    /* Sections */
+    section { padding: 88px 0; }
+    .kicker { margin: 0 0 10px; color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.18; letter-spacing: -.015em; }
+    .section-head { max-width: 720px; margin: 0 auto 48px; text-align: center; }
+    .section-head p:last-child { margin: 14px 0 0; color: var(--muted); font-size: 18px; }
+
+    .feature { display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: 56px; }
+    .feature + .feature { margin-top: 96px; }
+    .feature.flip { grid-template-columns: 7fr 5fr; }
+    .feature.flip .copy { order: 2; }
+    .feature h3 { margin: 0 0 14px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.22; letter-spacing: -.01em; }
+    .feature p { margin: 0 0 14px; color: var(--muted); }
+    .feature ul { margin: 0; padding: 0; list-style: none; }
+    .feature li { position: relative; margin: 8px 0; padding-left: 26px; }
+    .feature li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 12px; height: 12px; border-radius: 4px; background: var(--accent); opacity: .85; }
+    .pro { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font-size: 13px; font-weight: 700; vertical-align: middle; letter-spacing: .02em; }
+    kbd { padding: 1px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: white; font: 600 .86em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); }
+
+    .more { background: var(--soft); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { padding: 26px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+    .icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; border-radius: 11px; background: var(--accent-tint); color: var(--accent); }
+    .icon svg { width: 22px; height: 22px; }
+
+    /* Pricing */
+    .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 880px; margin: 0 auto; }
+    .plan { display: flex; flex-direction: column; padding: 34px 32px; border: 1px solid var(--line); border-radius: 20px; background: white; }
+    .plan.featured { border: 2px solid var(--accent); box-shadow: 0 24px 50px rgba(89, 97, 223, .14); }
+    .plan h3 { margin: 0; font-size: 20px; }
+    .plan .tag { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+    .price { display: flex; align-items: baseline; gap: 8px; margin: 22px 0 4px; }
+    .price strong { font-size: 48px; line-height: 1; letter-spacing: -.02em; }
+    .price span { color: var(--muted); font-size: 15px; }
+    .plan ul { flex: 1; margin: 18px 0 26px; padding: 0; list-style: none; }
+    .plan li { position: relative; margin: 10px 0; padding-left: 28px; font-size: 16px; }
+    .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 800; }
+    .plan .btn { width: 100%; }
+    .fine { margin: 26px auto 0; max-width: 640px; color: var(--muted); font-size: 14.5px; text-align: center; }
+
+    /* Privacy */
+    .privacy { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: start; }
+    .privacy .points { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    /* FAQ */
+    .faq { max-width: 780px; margin: 0 auto; }
+    details { border-bottom: 1px solid var(--line); }
+    summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 650; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent); font-size: 24px; line-height: 1; transition: transform .2s ease; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { margin: -6px 0 20px; color: var(--muted); }
+
+    /* Closing */
+    .closing { margin: 0 24px 24px; padding: 72px 24px; border-radius: 28px; background: var(--hero); color: white; text-align: center; }
+    .closing h2 { color: white; }
+    .closing p { margin: 14px auto 0; max-width: 560px; color: rgba(255,255,255,.88); font-size: 18px; }
+    footer { padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    footer nav { display: flex; gap: 20px; }
+    footer a { color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .top nav a:not(.btn) { display: none; }
+      .feature, .feature.flip, .privacy { grid-template-columns: 1fr; gap: 28px; }
+      .feature.flip .copy { order: 0; }
+      .feature + .feature { margin-top: 72px; }
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      section { padding: 64px 0; }
+      .hero { padding-top: 104px; }
+      .hero::after { height: 90px; }
+      .hero .shot { margin-top: 40px; }
+      .cta .btn { width: 100%; }
+      .grid, .plans, .privacy .points { grid-template-columns: 1fr; }
+      .plan { padding: 28px 22px; }
+      .closing { margin: 0 12px 12px; padding: 56px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Mullion home">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="30" fill="white" fill-opacity=".18"/><rect x="28" y="28" width="31" height="31" rx="7" fill="white"/><rect x="69" y="28" width="31" height="31" rx="7" fill="white" opacity=".8"/><rect x="28" y="69" width="31" height="31" rx="7" fill="white" opacity=".6"/><rect x="69" y="69" width="31" height="31" rx="7" fill="white"/></svg>
+      Mullion
+    </a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-light btn-sm" data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Add to Chrome</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Chrome extension · New tab</p>
+      <h1>Up to 4 websites, side by side, in every new tab</h1>
+      <p class="lead">Mullion turns your new tab into a split-screen dashboard. Keep markets, crypto charts, code, news, or AI tools live and in view, without switching tabs.</p>
+      <div class="cta">
+        <a class="btn btn-light" data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 8h9M8.5 14 4 6.2M15.5 14 11 21.8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          Add to Chrome — it's free
+        </a>
+        <a class="btn btn-ghost" href="#pricing">See pricing</a>
+      </div>
+      <ul class="trust">
+        <li>Free to use, no account needed</li>
+        <li>Pro is $19 once, no subscription</li>
+        <li>No tracking, no ads</li>
+      </ul>
+      <div class="mobile-note">
+        <span>Mullion runs on desktop Chrome. Send this page to your computer:</span>
+        <button type="button" data-copy>Copy link</button>
+      </div>
+      <div class="shot">
+        <img src="img/shot-1-workspace.jpg" width="1120" height="638" alt="A Mullion new tab showing four live pages in a grid: a project board, a calendar, a news feed and an analytics dashboard." fetchpriority="high" />
+      </div>
+    </div>
+  </div>
+
+  <div class="audience">
+    <div class="wrap">
+      <p>Made for people who keep the same pages open all day</p>
+      <ul class="chips">
+        <li>Traders &amp; investors</li>
+        <li>Crypto users</li>
+        <li>Developers</li>
+        <li>News readers</li>
+        <li>AI power users</li>
+        <li>Designers</li>
+      </ul>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>Open a new tab. Everything you watch is already there.</h2>
+        <p>Pick up to four pages. Mullion lays them out by count, and each one scrolls on its own: one fills the tab, two sit side by side, three show one large and two small, four form a grid.</p>
+      </div>
+
+      <div class="feature">
+        <div class="copy">
+          <h3>Start from a ready-made set, live in one click</h3>
+          <p>Curated templates for markets, crypto, developers, tech and world news, AI, sports, and design. Click one, approve Chrome's site prompt, and your dashboard is live.</p>
+          <ul>
+            <li>Every template is checked to carry no ads, sponsored posts, or pop-ups.</li>
+            <li>Panes show just the content: no site headers, menus, or sidebars.</li>
+            <li>Change any page later, or build your own from scratch.</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="img/shot-3-templates.jpg" width="1120" height="638" loading="lazy" alt="The template picker with sets for markets, developers, tech news, world news, AI side by side, sports and design." /></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="copy">
+          <h3>One shortcut to every page and action</h3>
+          <p>Press <kbd>Alt</kbd>+<kbd>K</kbd> (<kbd>⌥</kbd><kbd>K</kbd> on Mac) to enlarge a pane, refresh everything, search your bookmarks, open an address, or search the web — even while a page has focus.</p>
+          <ul>
+            <li>Paste a wallet address, transaction hash, or ENS name to open it in a block explorer.</li>
+            <li>Global shortcuts to cycle panes and refresh all, customizable in Chrome.</li>
+            <li>Rest your pointer on the left edge to slide out your bookmarks.</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="img/shot-2-palette.jpg" width="1120" height="638" loading="lazy" alt="The Mullion command palette open over a workspace, matching pages, actions and bookmarks as you type." /></div>
+      </div>
+
+      <div class="feature">
+        <div class="copy">
+          <h3>Several workspaces, one click apart <span class="pro">PRO</span></h3>
+          <p>Keep separate dashboards for work, markets, or study, and switch with one click or <kbd>⌘</kbd><kbd>←</kbd> / <kbd>⌘</kbd><kbd>→</kbd>. Each tab can show a different workspace.</p>
+          <ul>
+            <li>Up to 10 workspaces, synced across your devices.</li>
+            <li>Auto refresh every 1, 5, 15, 30, or 60 minutes, keeping your scroll position.</li>
+            <li>Refreshing pauses on its own while the tab is hidden.</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="img/shot-4-workspaces.jpg" width="1120" height="638" loading="lazy" alt="The toolbar popup listing three workspaces: Work, Markets and Study." /></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="copy">
+          <h3>Show only the part of a page you care about <span class="pro">PRO</span></h3>
+          <p>Point at a list, chart, card, or sidebar, and the pane shows just that. The rest of the page stays hidden, so small panes stay readable.</p>
+          <ul>
+            <li>Works on any site you add, not just templates.</li>
+            <li>Switch back to the whole page at any time.</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="img/shot-5-region.jpg" width="1120" height="638" loading="lazy" alt="A workspace where one pane shows only the Trending list cut from a larger news page." /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">The details</p>
+        <h2>Built for the sites you actually use</h2>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Stay signed in inside panes</h3>
+          <p>Sites you grant keep their sign-in inside Mullion, just like in a normal tab. Turn it off per site.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div>
+          <h3>Sites that refuse embedding</h3>
+          <p>Mullion detects them when you save and offers compatibility mode with one-click undo, or tells you when a site can't be shown.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Lookalike domain warnings</h3>
+          <p>An address that imitates a well-known exchange, wallet, or DeFi site is flagged in red, with the official one offered. Checked on your device.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+          <h3>Smart fit &amp; zoom</h3>
+          <p>Wide pages scale down to fit their pane automatically, or pick a zoom level yourself.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="m16 6-4-4-4 4M12 2v13"/></svg></div>
+          <h3>Share a setup as a code</h3>
+          <p>Export a workspace as a compact code or JSON file, and import it on another device or send it to a friend.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></svg></div>
+          <h3>Free cloud sync</h3>
+          <p>Sign in with an email code to sync your workspace across devices. No password, no card.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Pricing</p>
+        <h2>Free to use. Pro is one payment.</h2>
+        <p>No subscription and no renewal. New accounts get 7 days of Pro free.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free</h3>
+          <p class="tag">Everything for one dashboard</p>
+          <div class="price"><strong>$0</strong><span>no account needed</span></div>
+          <ul>
+            <li>1 workspace with up to 4 pages</li>
+            <li>All ad-free templates</li>
+            <li>Command palette &amp; shortcuts</li>
+            <li>Compatibility mode &amp; staying signed in</li>
+            <li>Import &amp; export</li>
+            <li>Free cloud sync when you sign in</li>
+          </ul>
+          <a class="btn btn-outline" data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Add to Chrome</a>
+        </div>
+        <div class="plan featured">
+          <h3>Pro</h3>
+          <p class="tag">For people who run several dashboards</p>
+          <div class="price"><strong>$19</strong><span>USD, one payment, no renewal</span></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li>Up to 10 workspaces</li>
+            <li>Auto refresh, keeping your scroll position</li>
+            <li>Selected regions on any site</li>
+            <li>Tied to your account, on every device</li>
+            <li>7-day free trial, no card required</li>
+          </ul>
+          <a class="btn btn-primary" data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Install and try Pro free</a>
+        </div>
+      </div>
+      <p class="fine">Install Mullion, then sign in from the toolbar popup to start your trial. Payments are handled securely by Stripe; Mullion never sees your card details.</p>
+    </div>
+  </section>
+
+  <section class="more" id="privacy">
+    <div class="wrap privacy">
+      <div>
+        <p class="kicker">Privacy</p>
+        <h2>Your dashboard stays yours</h2>
+        <p style="margin:14px 0 0;color:var(--muted);font-size:18px">Mullion is a quiet tool. It doesn't watch what you do, and pages load straight from their own websites in your browser.</p>
+        <p style="margin:18px 0 0"><a href="privacy.html">Read the privacy policy →</a></p>
+      </div>
+      <div class="points">
+        <div class="card"><h3>No account required</h3><p>Without signing in, all your settings stay in your browser and nothing is sent to us.</p></div>
+        <div class="card"><h3>No trackers or ads</h3><p>No analytics SDKs, no third-party scripts, and no remote code. Everything ships in the extension.</p></div>
+        <div class="card"><h3>Permissions on demand</h3><p>Site access, bookmarks, and icons are optional and requested only when you use a feature that needs them.</p></div>
+        <div class="card"><h3>Page content stays put</h3><p>Mullion adjusts how pages display, but never reads, stores, or uploads what's on them. Sign-in cookies never leave your browser.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">FAQ</p>
+        <h2>Questions, answered</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>No. Everything except cloud sync and Pro works without one. If you sign in, it's with a one-time code sent to your email, so there's no password to remember.</p>
+        </details>
+        <details>
+          <summary>Why can't some websites be shown in a pane?</summary>
+          <p>Some sites tell browsers not to display them inside other pages. Mullion detects this when you save and offers compatibility mode for those sites. A few sites, such as some webmail and social sites, can't be displayed at all; Mullion tells you when you add one and suggests an alternative where there is one.</p>
+        </details>
+        <details>
+          <summary>What does compatibility mode change?</summary>
+          <p>It removes two response headers (X-Frame-Options and Content-Security-Policy) only for preview requests of sites you turn it on for, only inside Mullion's workspace. Your normal tabs are unaffected, and you can turn it off per site at any time. Enable it only for sites you trust.</p>
+        </details>
+        <details>
+          <summary>Is Pro a subscription?</summary>
+          <p>No. Pro is a single $19 payment with no renewal. New accounts get a 7-day free trial first, with no card required. Pro is tied to your account, so it follows you to any computer where you sign in.</p>
+        </details>
+        <details>
+          <summary>Does Mullion connect to my crypto wallet?</summary>
+          <p>No. On-chain lookups and lookalike domain warnings work locally from rules packaged in the extension. Mullion never connects to wallets and never reads keys.</p>
+        </details>
+        <details>
+          <summary>Which browsers does it work in?</summary>
+          <p>Mullion is built for Google Chrome on desktop (Windows, macOS, Linux, and ChromeOS). Chrome on phones doesn't support extensions.</p>
+        </details>
+        <details>
+          <summary>How do I get help?</summary>
+          <p>Email <a href="mailto:krew.web3@gmail.com">krew.web3@gmail.com</a>. Bug reports and site requests are welcome.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <div class="closing">
+    <h2>Make your new tab worth opening</h2>
+    <p>Set up your first dashboard in under a minute. Free, private, and no account needed.</p>
+    <div class="cta">
+      <a class="btn btn-light" data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Add to Chrome — it's free</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mullion</span>
+    <nav aria-label="Footer">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="mailto:krew.web3@gmail.com">Contact</a>
+      <a data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Chrome Web Store</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Tell the Chrome Web Store which post sent the visitor: a link such as ?ref=hn
+  // becomes utm_source=hn on every install button. Nothing is sent to Mullion.
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const raw = params.get("ref") || params.get("utm_source") || "";
+    const source = /^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(raw) ? raw.toLowerCase() : "mullion-site";
+    for (const link of document.querySelectorAll("a[data-store]")) {
+      const url = new URL(link.href);
+      url.searchParams.set("utm_source", source);
+      url.searchParams.set("utm_medium", "landing");
+      link.href = url.href;
+    }
+    const copy = document.querySelector("[data-copy]");
+    copy?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        copy.textContent = "Link copied";
+      } catch {
+        copy.textContent = location.host + location.pathname;
+      }
+    });
+  })();
+</script>
+</body>
+</html>
