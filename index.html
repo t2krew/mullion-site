@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Mullion — Up to 4 websites, side by side, in every new tab</title>
   <meta name="description" content="Mullion is a Chrome extension that turns every new tab into a split-screen dashboard: 1–4 live websites side by side, ad-free templates, a command palette, and no tracking. Free to use; Pro is $19 once, no subscription." />
-  <link rel="canonical" href="https://t2krew.github.io/mullion-site/" />
+  <link rel="canonical" href="https://mullion.neopharos.com/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='30' fill='%235961df'/%3E%3Crect x='28' y='28' width='31' height='31' rx='7' fill='white'/%3E%3Crect x='69' y='28' width='31' height='31' rx='7' fill='white' opacity='.8'/%3E%3Crect x='28' y='69' width='31' height='31' rx='7' fill='white' opacity='.6'/%3E%3Crect x='69' y='69' width='31' height='31' rx='7' fill='white'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Mullion" />
   <meta property="og:title" content="Mullion — Up to 4 websites, side by side, in every new tab" />
   <meta property="og:description" content="A split-screen new tab for markets, crypto, code, news and AI. Ad-free templates, automatic layout, no tracking. Free to use; Pro is $19 once." />
-  <meta property="og:url" content="https://t2krew.github.io/mullion-site/" />
-  <meta property="og:image" content="https://t2krew.github.io/mullion-site/img/og.jpg" />
+  <meta property="og:url" content="https://mullion.neopharos.com/" />
+  <meta property="og:image" content="https://mullion.neopharos.com/img/og.jpg" />
   <meta property="og:image:width" content="1400" />
   <meta property="og:image:height" content="560" />
   <meta name="twitter:card" content="summary_large_image" />
+  <!-- Umami Cloud counts visits; data-domains keeps local previews and the GitHub Pages copy out of the stats. -->
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="33b7e07e-0f52-45f5-8619-fc15645fb382" data-domains="mullion.neopharos.com"></script>
   <style>
     :root {
       --ink: #293247; --muted: #6b7486; --line: #e7eaf2; --soft: #f7f8fc;
@@ -410,7 +412,7 @@
         </details>
         <details>
           <summary>How do I get help?</summary>
-          <p>Email <a href="mailto:krew.web3@gmail.com">krew.web3@gmail.com</a>. Bug reports and site requests are welcome.</p>
+          <p>Email <a href="mailto:neopharosllc@gmail.com">neopharosllc@gmail.com</a>. Bug reports and site requests are welcome.</p>
         </details>
       </div>
     </div>
@@ -430,7 +432,7 @@
     <span>© 2026 Mullion</span>
     <nav aria-label="Footer">
       <a href="privacy.html">Privacy policy</a>
-      <a href="mailto:krew.web3@gmail.com">Contact</a>
+      <a href="mailto:neopharosllc@gmail.com">Contact</a>
       <a data-store href="https://chromewebstore.google.com/detail/jchdopgjjjfiajkihiajghjbgfkpjmne">Chrome Web Store</a>
     </nav>
   </div>
@@ -438,7 +440,8 @@
 
 <script>
   // Tell the Chrome Web Store which post sent the visitor: a link such as ?ref=hn
-  // becomes utm_source=hn on every install button. Nothing is sent to Mullion.
+  // becomes utm_source=hn on every install button. Umami counts a click on any of
+  // them as a "store-click" event carrying the same ref.
   (() => {
     const params = new URLSearchParams(location.search);
     const raw = params.get("ref") || params.get("utm_source") || "";
@@ -448,6 +451,8 @@
       url.searchParams.set("utm_source", source);
       url.searchParams.set("utm_medium", "landing");
       link.href = url.href;
+      link.dataset.umamiEvent = "store-click";
+      link.dataset.umamiEventRef = source;
     }
     const copy = document.querySelector("[data-copy]");
     copy?.addEventListener("click", async () => {
